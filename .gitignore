@@ -1,0 +1,18 @@
+# Binaries
+/gospecify
+/dist/
+*.exe
+
+# Go
+/vendor/
+
+# IDE
+.idea/
+.vscode/
+
+# GoSpecify local overrides (in generated projects)
+.specify/local/
+
+# OS
+.DS_Store
+Thumbs.db

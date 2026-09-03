@@ -1,0 +1,88 @@
+# Changelog
+
+Todas as alterações relevantes deste projeto são documentadas neste arquivo.
+
+O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
+e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
+
+---
+
+## [Unreleased]
+
+### Added
+
+- Skills geradas para Cursor, Copilot e Claude (`SKILL.md`) passam a incluir frontmatter YAML com `name` e `description`
+- Comando `gospecify create-feat` — adiciona scaffold SDD (`spec.md`, `plan.md`, `tasks.md`) para nova feature em projeto existente
+- Prompt interativo de nome da feature; flag `--feature` / `-f` para modo não-interativo
+- Normalização automática para slug `feature-<nome>` (minúsculas, hífens)
+- Prompt interativo de idioma no `gospecify init` (antes da seleção de integração)
+- Templates gerados pelo `init` (constitution, spec, plan, tasks e skills) respeitam o idioma ativo (`en`, `es`, `pt`)
+
+### Fixed
+
+- Selecionar português ou espanhol no `init` não deixava mais os arquivos `.specify/` em inglês
+
+### Added
+
+- Documento `BACKLOG-melhorias.md` — lista priorizada de evoluções (uma por vez)
+
+### Planned
+
+- Publicar releases com binários pré-compilados
+- Comando `gospecify converge` (validação spec ↔ código)
+
+---
+
+## [0.2.0] — 2026-09-01
+
+### Added
+
+- Suporte a idiomas da CLI: **inglês**, **espanhol**, **português**
+- Flag global `--lang <code>` (en, es, pt)
+- Subcomandos `gospecify lang set` e `gospecify lang show`
+- Config global do usuário em `{UserConfigDir}/gospecify/config.toml`
+- Pacotes `internal/i18n` e `internal/config`
+- Testes i18n e integração CLI por idioma
+
+---
+
+## [0.1.0] — 2026-09-01
+
+### Added
+
+- MVP CLI: `gospecify init`, `gospecify integration list`
+- Código Go: `cmd/gospecify`, `internal/cli`, `internal/domain`, `internal/scaffold`
+- Templates embutidos (`go:embed`) para constitution, spec, plan, tasks e skills `gospecify-*`
+- Integrações: cursor-agent, copilot, claude, generic
+- Testes unitários e de integração CLI
+- CI GitHub Actions (test, build, lint, release matrix)
+- Estrutura SDD em `.specify/`, guia `SDD-essencia.md`, política de documentação
+- `.gitignore`, `.golangci.yml`
+
+### Changed
+
+- Linguagem do projeto alterada de Rust para Go
+- Nome oficial: **GoSpecify** (CLI: `gospecify`)
+
+---
+
+## Como registrar alterações
+
+Ao fazer qualquer mudança relevante, adicione uma entrada em **`[Unreleased]`**:
+
+```markdown
+### Added
+- Descrição do que foi adicionado (visão do usuário)
+
+### Changed
+- O que mudou e impacto para quem usa o CLI
+
+### Fixed
+- Bug corrigido
+```
+
+**Regra:** se afeta o usuário, entra no CHANGELOG **e** no README.md.
+
+[Unreleased]: https://github.com/gospecify/gospecify/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/gospecify/gospecify/releases/tag/v0.2.0
+[0.1.0]: https://github.com/gospecify/gospecify/releases/tag/v0.1.0

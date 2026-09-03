@@ -1,0 +1,45 @@
+# Constituição — {{.ProjectName}}
+
+> Princípios de governança do projeto. Estáveis entre features.
+
+---
+
+## 1. Propósito
+
+Definir as regras e padrões de qualidade para **{{.ProjectName}}**.
+
+---
+
+## 2. Qualidade de código
+
+- Escreva código idiomático e legível para sua stack
+- Mantenha módulos focados e testáveis
+- Trate erros explicitamente; sem falhas silenciosas
+
+---
+
+## 3. Testes
+
+- Testes unitários para regras de negócio
+- Testes de integração para caminhos críticos
+- Nenhuma feature concluída sem critérios de aceite verificáveis
+
+---
+
+## 4. Segurança
+
+- Nunca registre dados sensíveis em logs
+- Valide e sanitize toda entrada do usuário
+- Sem segredos hardcoded
+
+---
+
+## 5. Fluxo SDD
+
+- `.specify/` é a fonte da verdade por feature
+- Spec = o quê/por quê; Plan = como; Tasks = passos atômicos
+- Converja a implementação com a spec antes de fechar a feature
+
+---
+
+*Gerado pelo GoSpecify em {{.Date}}. Edite livremente.*
