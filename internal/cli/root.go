@@ -57,6 +57,7 @@ func newRootCmd() *cobra.Command {
 	root.SetVersionTemplate("gospecify {{.Version}}\n")
 	root.AddCommand(newInitCmd())
 	root.AddCommand(newCreateFeatCmd())
+	root.AddCommand(newUpgradeSkillsCmd())
 	root.AddCommand(newIntegrationCmd())
 	root.AddCommand(newLangCmd())
 

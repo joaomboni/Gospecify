@@ -137,17 +137,9 @@ func writeManagedManifestForTree(root string) error {
 }
 
 func writeIntegrationFiles(root string, opts domain.InitOptions) error {
-	integration := opts.Integration
 	for _, step := range domain.SkillNames() {
-		var content, dest string
-		switch integration.Layout {
-		case domain.LayoutCommands:
-			content = CommandContent(step, opts.ProjectName, opts.Locale)
-			dest = filepath.Join(root, integration.SkillsRoot, NormalizeSkillDirName(step)+".md")
-		default:
-			content = SkillContent(step, opts.ProjectName, opts.Locale)
-			dest = filepath.Join(root, integration.SkillsRoot, NormalizeSkillDirName(step), "SKILL.md")
-		}
+		content := IntegrationSkillContent(opts.Integration, step, opts.ProjectName, opts.Locale)
+		dest := IntegrationSkillAbsPath(root, opts.Integration, step)
 		if err := writeFile(dest, content); err != nil {
 			return err
 		}

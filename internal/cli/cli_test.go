@@ -38,7 +38,7 @@ func moduleRoot(t *testing.T) string {
 
 func TestHelp(t *testing.T) {
 	bin := buildTestBinary(t)
-	for _, args := range [][]string{{"--help"}, {"init", "--help"}, {"lang", "set", "--help"}} {
+	for _, args := range [][]string{{"--help"}, {"init", "--help"}, {"lang", "set", "--help"}, {"upgrade-skills", "--help"}} {
 		cmd := exec.Command(bin, args...)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
@@ -246,5 +246,140 @@ func TestCreateFeatNotInProject(t *testing.T) {
 	}
 	if !strings.Contains(string(out), ".specify") {
 		t.Fatalf("unexpected output: %s", out)
+	}
+}
+
+func TestUpgradeSkillsNotInProject(t *testing.T) {
+	bin := buildTestBinary(t)
+	work := t.TempDir()
+	cmd := exec.Command(bin, "upgrade-skills")
+	cmd.Dir = work
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatal("expected error outside project")
+	}
+	if !strings.Contains(string(out), ".specify") {
+		t.Fatalf("unexpected output: %s", out)
+	}
+}
+
+func TestUpgradeSkillsDryRunCLI(t *testing.T) {
+	bin := buildTestBinary(t)
+	work := t.TempDir()
+	orig, _ := os.Getwd()
+	if err := os.Chdir(work); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(orig) })
+
+	init := exec.Command(bin, "init", "app", "--non-interactive", "--integration", "cursor-agent")
+	if out, err := init.CombinedOutput(); err != nil {
+		t.Fatalf("init failed: %v\n%s", err, out)
+	}
+	if err := os.Chdir("app"); err != nil {
+		t.Fatal(err)
+	}
+
+	skillPath := filepath.Join(".cursor", "skills", "gospecify-specify", "SKILL.md")
+	before, err := os.ReadFile(skillPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	dry := exec.Command(bin, "upgrade-skills", "--dry-run")
+	out, err := dry.CombinedOutput()
+	if err != nil {
+		t.Fatalf("upgrade-skills --dry-run failed: %v\n%s", err, out)
+	}
+	text := string(out)
+	if !strings.Contains(text, "Dry run") && !strings.Contains(text, "dry run") {
+		// en/pt/es titles include "Dry run"
+		if !strings.Contains(text, "Would update") && !strings.Contains(text, "Seriam atualizados") && !strings.Contains(text, "Se actualizarían") {
+			t.Fatalf("expected dry-run messaging: %s", text)
+		}
+	}
+	if !strings.Contains(text, ".cursor/skills/gospecify-specify/SKILL.md") {
+		t.Fatalf("expected skill path in dry-run output: %s", text)
+	}
+
+	after, err := os.ReadFile(skillPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != string(before) {
+		t.Fatal("dry-run must not modify SKILL.md")
+	}
+}
+
+func TestUpgradeSkillsRestoresFrontmatter(t *testing.T) {
+	bin := buildTestBinary(t)
+	work := t.TempDir()
+	orig, _ := os.Getwd()
+	if err := os.Chdir(work); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(orig) })
+
+	init := exec.Command(bin, "init", "app", "--non-interactive", "--integration", "cursor-agent")
+	if out, err := init.CombinedOutput(); err != nil {
+		t.Fatalf("init failed: %v\n%s", err, out)
+	}
+	if err := os.Chdir("app"); err != nil {
+		t.Fatal(err)
+	}
+
+	constitutionPath := filepath.Join(".specify", "constitution.md")
+	specPath := filepath.Join(".specify", "specs", "feature-inicial", "spec.md")
+	constitutionBefore, err := os.ReadFile(constitutionPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	specBefore, err := os.ReadFile(specPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	skillPath := filepath.Join(".cursor", "skills", "gospecify-specify", "SKILL.md")
+	if err := os.WriteFile(skillPath, []byte("# stale skill without frontmatter\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	up := exec.Command(bin, "--lang", "pt", "upgrade-skills")
+	out, err := up.CombinedOutput()
+	if err != nil {
+		t.Fatalf("upgrade-skills failed: %v\n%s", err, out)
+	}
+	if !strings.Contains(string(out), "atualizados com sucesso") {
+		t.Fatalf("expected Portuguese success: %s", out)
+	}
+
+	skill, err := os.ReadFile(skillPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(skill)
+	if !strings.HasPrefix(text, "---\n") {
+		t.Fatalf("expected frontmatter after upgrade: %s", text)
+	}
+	if !strings.Contains(text, "name: gospecify-specify\n") {
+		t.Fatalf("expected skill name: %s", text)
+	}
+	if !strings.Contains(text, "Instrução") {
+		t.Fatalf("expected Portuguese skill body: %s", text)
+	}
+
+	constitutionAfter, err := os.ReadFile(constitutionPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	specAfter, err := os.ReadFile(specPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(constitutionAfter) != string(constitutionBefore) {
+		t.Fatal("constitution.md must remain unchanged")
+	}
+	if string(specAfter) != string(specBefore) {
+		t.Fatal("specs must remain unchanged")
 	}
 }

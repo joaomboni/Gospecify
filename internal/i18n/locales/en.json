@@ -49,5 +49,15 @@
   "create_feat.success.step2": "  2. Edit .specify/specs/%s/plan.md — how (tech stack)",
   "create_feat.success.step3": "  3. Edit .specify/specs/%s/tasks.md — atomic tasks",
   "create_feat.success.step4": "  4. Implement with your AI assistant using the installed skills/commands",
-  "create_feat.success.step5": "  5. Converge — verify code matches the spec"
+  "create_feat.success.step5": "  5. Converge — verify code matches the spec",
+  "error.upgrade_skills.missing_integration": "project config has no default_integration; re-run init or set it in .specify/config.toml",
+  "upgrade_skills.success.title": "Managed skills/commands updated successfully.",
+  "upgrade_skills.dry_run.title": "Dry run — no files were written.",
+  "upgrade_skills.success.directory": "  Project:     %s",
+  "upgrade_skills.success.integration": "  Integration: %s",
+  "upgrade_skills.success.locale": "  Locale:      %s",
+  "upgrade_skills.success.files": "Updated files:",
+  "upgrade_skills.dry_run.files": "Would update:",
+  "upgrade_skills.success.file_line": "  - %s",
+  "upgrade_skills.success.hint": "Review the diff, then commit. constitution.md and .specify/specs/ were not modified."
 }

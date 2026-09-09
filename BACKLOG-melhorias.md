@@ -24,21 +24,27 @@
   - Gerar `SKILL.md` com `name` + `description` (padrão Cursor / Agent Skills)  
   - Melhora descoberta e invocação (`/gospecify-specify`, etc.)
 
-- [ ] **M02 — Skills com conteúdo mais rico**  
+- [x] **M02 — `gospecify upgrade-skills`**  
+  - Slug: `feature-upgradeSkills` (spec em `.specify/specs/feature-upgradeSkills/`)  
+  - Atualizar apenas skills/comandos gerenciados em projeto já inicializado (ex.: frontmatter YAML)  
+  - Não sobrescrever `constitution.md` nem `specs/**`  
+  - Necessário antes de skills mais ricas, para projetos como amil-service herdarem melhorias sem `init --force`
+
+- [ ] **M03 — Skills com conteúdo mais rico**  
   - Slug: `feature-skillsRicas`  
   - Passo a passo por fase, avisos (“não pule plan”), referência ao fluxo SDD  
-  - Pode ser entregue junto com M01 ou logo após
+  - Entregar **depois** de M02, para que `upgrade-skills` propague o conteúdo novo
 
-- [ ] **M03 — LICENSE (MIT)**  
+- [ ] **M04 — LICENSE (MIT)**  
   - Adicionar `LICENSE` na raiz  
   - Atualizar seção Licença no README
 
-- [ ] **M04 — README: manual brownfield + guia de skills**  
+- [ ] **M05 — README: manual brownfield + guia de skills**  
   - Linkar `manual-sdd-projetos-existentes.md` no índice  
   - Seção curta: como usar skills no Cursor (ordem das fases)  
-  - Atualizar status (create-feat, i18n de templates)
+  - Atualizar status (create-feat, i18n de templates, upgrade-skills)
 
-- [ ] **M05 — Release com binários (v0.3.0)**  
+- [ ] **M06 — Release com binários (v0.3.0)**  
   - Fechar `[Unreleased]` no CHANGELOG  
   - Tag `v0.3.0` + publicar artefatos Linux / Windows / macOS / FreeBSD  
   - CI: upload automático na Release (hoje só cross-compila)  
@@ -48,17 +54,13 @@
 
 ## Curto prazo (DX do dia a dia)
 
-- [ ] **M06 — `gospecify status`**  
+- [ ] **M07 — `gospecify status`**  
   - Slug: `feature-status`  
   - Listar features em `.specify/specs/` e progresso básico das tasks (`[ ]` / `[x]`)
 
-- [ ] **M07 — `gospecify doctor`**  
+- [ ] **M08 — `gospecify doctor`**  
   - Slug: `feature-doctor`  
   - Validar: `.specify/` existe, `config.toml` ok, skills presentes, `.gitignore` com `local/`
-
-- [ ] **M08 — `gospecify upgrade-skills`**  
-  - Slug: `feature-upgradeSkills`  
-  - Atualizar apenas skills gerenciadas, sem `init --force` no projeto inteiro
 
 - [ ] **M09 — Preservar camelCase no slug (opcional)**  
   - Slug: `feature-slugCamelCase`  
@@ -120,11 +122,11 @@
 
 | # | Item | Motivo |
 |---|---|---|
-| 1 | **M01** Frontmatter YAML | Impacto imediato no Cursor / amil-service |
-| 2 | **M02** Skills ricas | Complementa M01 |
-| 3 | **M03** LICENSE | Base para compartilhar / open source |
-| 4 | **M04** README + manuais | Onboarding do time |
-| 5 | **M05** Release 0.3.0 | Distribuir binário sem `go build` |
+| 1 | **M03** Skills ricas | Conteúdo melhor, propagável via `upgrade-skills` |
+| 2 | **M04** LICENSE | Base para compartilhar / open source |
+| 3 | **M05** README + manuais | Onboarding do time |
+| 4 | **M06** Release 0.3.0 | Distribuir binário sem `go build` |
+| 5 | **M07** `status` | DX do dia a dia |
 
 ---
 
@@ -132,7 +134,8 @@
 
 | Item | Feature SDD | Versão | Data |
 |---|---|---|---|
-| _(exemplo)_ M01 | `feature-frontmatterYaml` | 0.3.0 | AAAA-MM-DD |
+| M01 | `feature-frontmatterYaml` | Unreleased | 2026-09-03 |
+| M02 | `feature-upgradeSkills` | Unreleased | 2026-09-09 |
 
 ---
 

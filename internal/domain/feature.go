@@ -19,6 +19,15 @@ type CreateFeatureOptions struct {
 	Force       bool
 }
 
+// UpgradeSkillsOptions captures validated upgrade-skills parameters.
+type UpgradeSkillsOptions struct {
+	ProjectRoot string
+	ProjectName string
+	Integration Integration
+	Locale      string
+	DryRun      bool
+}
+
 // ProjectConfig holds fields read from .specify/config.toml.
 type ProjectConfig struct {
 	ProjectName        string `toml:"project_name"`

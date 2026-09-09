@@ -49,5 +49,15 @@
   "create_feat.success.step2": "  2. Edite .specify/specs/%s/plan.md — como (stack técnica)",
   "create_feat.success.step3": "  3. Edite .specify/specs/%s/tasks.md — tarefas atômicas",
   "create_feat.success.step4": "  4. Implemente com seu assistente de IA usando skills/comandos instalados",
-  "create_feat.success.step5": "  5. Converja — verifique se o código atende à spec"
+  "create_feat.success.step5": "  5. Converja — verifique se o código atende à spec",
+  "error.upgrade_skills.missing_integration": "a config do projeto não tem default_integration; rode init de novo ou defina em .specify/config.toml",
+  "upgrade_skills.success.title": "Skills/comandos gerenciados atualizados com sucesso.",
+  "upgrade_skills.dry_run.title": "Dry run — nenhum arquivo foi escrito.",
+  "upgrade_skills.success.directory": "  Projeto:     %s",
+  "upgrade_skills.success.integration": "  Integração:  %s",
+  "upgrade_skills.success.locale": "  Idioma:      %s",
+  "upgrade_skills.success.files": "Arquivos atualizados:",
+  "upgrade_skills.dry_run.files": "Seriam atualizados:",
+  "upgrade_skills.success.file_line": "  - %s",
+  "upgrade_skills.success.hint": "Revise o diff e faça o commit. constitution.md e .specify/specs/ não foram alterados."
 }

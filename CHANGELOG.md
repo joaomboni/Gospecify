@@ -11,6 +11,8 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Added
 
+- Comando `gospecify upgrade-skills` — regenera skills/comandos gerenciados em projeto já inicializado, sem alterar constitution nem specs
+- Flag `upgrade-skills --dry-run` para pré-visualizar arquivos que seriam sobrescritos
 - Skills geradas para Cursor, Copilot e Claude (`SKILL.md`) passam a incluir frontmatter YAML com `name` e `description`
 - Comando `gospecify create-feat` — adiciona scaffold SDD (`spec.md`, `plan.md`, `tasks.md`) para nova feature em projeto existente
 - Prompt interativo de nome da feature; flag `--feature` / `-f` para modo não-interativo

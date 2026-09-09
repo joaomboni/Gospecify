@@ -2,7 +2,7 @@
 
 > CLI de terminal em Go para **Spec-Driven Development (SDD)** — portável para Linux, FreeBSD, macOS e Windows.
 
-**Status:** v0.2.0 — `init`, `create-feat`, `integration list`, i18n (`--lang`, `lang set|show`)
+**Status:** v0.2.0 — `init`, `create-feat`, `upgrade-skills`, `integration list`, i18n (`--lang`, `lang set|show`)
 
 ---
 
@@ -109,6 +109,16 @@ Após o init, edite os artefatos em `.specify/` e use os skills do seu agente de
 
 Para adicionar outra feature depois, use `create-feat` — o nome informado vira `feature-<nome>` em `.specify/specs/`.
 
+Em projetos já inicializados, atualize só as skills/comandos gerenciados (ex.: frontmatter YAML) sem tocar na constitution nem nas specs:
+
+```bash
+# Pré-visualizar
+gospecify upgrade-skills --dry-run
+
+# Aplicar (sobrescreve arquivos gospecify-* da integração do projeto)
+gospecify --lang pt upgrade-skills
+```
+
 ---
 
 ## Comandos
@@ -127,6 +137,8 @@ Para adicionar outra feature depois, use `create-feat` — o nome informado vira
 | `gospecify create-feat --feature <nome>` | Nome da feature (gravado como `feature-<nome>`) |
 | `gospecify create-feat --non-interactive` | Modo CI (exige `--feature`) |
 | `gospecify create-feat --force` | Sobrescreve arquivos gerenciados da feature |
+| `gospecify upgrade-skills` | Regenera skills/comandos gerenciados no projeto atual |
+| `gospecify upgrade-skills --dry-run` | Lista o que seria atualizado, sem gravar |
 | `gospecify integration list` | Lista integrações disponíveis |
 | `gospecify --version` | Versão do CLI |
 | `gospecify --help` | Ajuda geral |
@@ -175,6 +187,8 @@ constitution  →  spec  →  plan  →  tasks  →  implement  →  converge
 | `generic` | Qualquer agente | `.specify/commands/` |
 
 Para `cursor-agent`, `copilot` e `claude`, cada `SKILL.md` é gerado com frontmatter YAML mínimo (`name` e `description`), alinhado ao padrão Agent Skills. A integração `generic` continua gerando apenas comandos Markdown em `.specify/commands/`, sem `SKILL.md`.
+
+Em projetos antigos, use `gospecify upgrade-skills` para regenerar esses arquivos com o formato atual do CLI. O comando **sobrescreve** apenas `gospecify-*` gerenciados; não altera `constitution.md` nem `.specify/specs/**`. Prefira `--dry-run` antes de commit.
 
 Nova integração = **atualizar esta tabela + README + CHANGELOG**.
 
