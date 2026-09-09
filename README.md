@@ -109,7 +109,7 @@ Após o init, edite os artefatos em `.specify/` e use os skills do seu agente de
 
 Para adicionar outra feature depois, use `create-feat` — o nome informado vira `feature-<nome>` em `.specify/specs/`.
 
-Em projetos já inicializados, atualize só as skills/comandos gerenciados (ex.: frontmatter YAML) sem tocar na constitution nem nas specs:
+Em projetos já inicializados, atualize só as skills/comandos gerenciados (frontmatter + conteúdo orientativo das fases) sem tocar na constitution nem nas specs:
 
 ```bash
 # Pré-visualizar
@@ -186,9 +186,9 @@ constitution  →  spec  →  plan  →  tasks  →  implement  →  converge
 | `claude` | Claude Code | `.claude/skills/` |
 | `generic` | Qualquer agente | `.specify/commands/` |
 
-Para `cursor-agent`, `copilot` e `claude`, cada `SKILL.md` é gerado com frontmatter YAML mínimo (`name` e `description`), alinhado ao padrão Agent Skills. A integração `generic` continua gerando apenas comandos Markdown em `.specify/commands/`, sem `SKILL.md`.
+Para `cursor-agent`, `copilot` e `claude`, cada `SKILL.md` inclui frontmatter YAML (`name` + `description`) e um **corpo orientativo** por fase: instrução, passo a passo, avisos (ex.: não colocar tech na spec; implementar uma task por vez) e referência ao fluxo SDD. A integração `generic` recebe o mesmo conteúdo rico em comandos Markdown em `.specify/commands/`, sem `SKILL.md`.
 
-Em projetos antigos, use `gospecify upgrade-skills` para regenerar esses arquivos com o formato atual do CLI. O comando **sobrescreve** apenas `gospecify-*` gerenciados; não altera `constitution.md` nem `.specify/specs/**`. Prefira `--dry-run` antes de commit.
+Em projetos antigos, use `gospecify upgrade-skills` para regenerar esses arquivos com o formato e o texto atuais do CLI. O comando **sobrescreve** apenas `gospecify-*` gerenciados; não altera `constitution.md` nem `.specify/specs/**`. Prefira `--dry-run` antes de commit.
 
 Nova integração = **atualizar esta tabela + README + CHANGELOG**.
 

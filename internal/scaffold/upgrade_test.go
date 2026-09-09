@@ -76,6 +76,12 @@ func TestRunUpgradeSkillsCursorPreservesSDD(t *testing.T) {
 	if !strings.Contains(skill, "Instrução") {
 		t.Fatalf("expected Portuguese body: %s", skill)
 	}
+	if !strings.Contains(skill, "## Passos") || !strings.Contains(skill, "## Avisos") {
+		t.Fatalf("expected rich content after upgrade: %s", skill)
+	}
+	if !strings.Contains(skill, "**specify**") {
+		t.Fatalf("expected SDD flow highlight after upgrade: %s", skill)
+	}
 
 	if mustRead(t, constitutionPath) != constitutionBefore {
 		t.Fatal("constitution.md must not change")
@@ -117,6 +123,9 @@ func TestRunUpgradeSkillsGeneric(t *testing.T) {
 	}
 	if !strings.Contains(text, "# gospecify-specify") {
 		t.Fatalf("expected regenerated command: %s", text)
+	}
+	if !strings.Contains(text, "## Steps") || !strings.Contains(text, "## Warnings") {
+		t.Fatalf("expected rich command body after upgrade: %s", text)
 	}
 	skillPath := filepath.Join(root, ".specify", "commands", "gospecify-specify", "SKILL.md")
 	if _, err := os.Stat(skillPath); !os.IsNotExist(err) {

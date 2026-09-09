@@ -30,8 +30,8 @@
   - Não sobrescrever `constitution.md` nem `specs/**`  
   - Necessário antes de skills mais ricas, para projetos como amil-service herdarem melhorias sem `init --force`
 
-- [ ] **M03 — Skills com conteúdo mais rico**  
-  - Slug: `feature-skillsRicas`  
+- [x] **M03 — Skills com conteúdo mais rico**  
+  - Slug: `feature-skillsRicas` (spec em `.specify/specs/feature-skillsRicas/`)  
   - Passo a passo por fase, avisos (“não pule plan”), referência ao fluxo SDD  
   - Entregar **depois** de M02, para que `upgrade-skills` propague o conteúdo novo
 
@@ -122,11 +122,11 @@
 
 | # | Item | Motivo |
 |---|---|---|
-| 1 | **M03** Skills ricas | Conteúdo melhor, propagável via `upgrade-skills` |
-| 2 | **M04** LICENSE | Base para compartilhar / open source |
-| 3 | **M05** README + manuais | Onboarding do time |
-| 4 | **M06** Release 0.3.0 | Distribuir binário sem `go build` |
-| 5 | **M07** `status` | DX do dia a dia |
+| 1 | **M04** LICENSE | Base para compartilhar / open source |
+| 2 | **M05** README + manuais | Onboarding do time |
+| 3 | **M06** Release 0.3.0 | Distribuir binário sem `go build` |
+| 4 | **M07** `status` | DX do dia a dia |
+| 5 | **M08** `doctor` | Validar saúde do scaffold |
 
 ---
 
@@ -136,6 +136,7 @@
 |---|---|---|---|
 | M01 | `feature-frontmatterYaml` | Unreleased | 2026-09-03 |
 | M02 | `feature-upgradeSkills` | Unreleased | 2026-09-09 |
+| M03 | `feature-skillsRicas` | Unreleased | 2026-09-09 |
 
 ---
 

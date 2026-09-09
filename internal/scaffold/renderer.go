@@ -69,61 +69,6 @@ func readLocaleTemplate(name, locale string) ([]byte, error) {
 	return nil, fmt.Errorf("read template %s (locale %s): %w", name, locale, lastErr)
 }
 
-type skillTexts struct {
-	instruction string
-	project     string
-	section     string
-	defaultDesc string
-}
-
-var skillLocales = map[string]skillTexts{
-	"en": {
-		instruction: "Instruction",
-		project:     "Project",
-		section:     "SDD artifact paths",
-		defaultDesc: "Follow the SDD workflow for this project.",
-	},
-	"pt": {
-		instruction: "Instrução",
-		project:     "Projeto",
-		section:     "Caminhos dos artefatos SDD",
-		defaultDesc: "Siga o fluxo SDD deste projeto.",
-	},
-	"es": {
-		instruction: "Instrucción",
-		project:     "Proyecto",
-		section:     "Rutas de artefactos SDD",
-		defaultDesc: "Sigue el flujo SDD de este proyecto.",
-	},
-}
-
-var skillCommands = map[string]map[string]string{
-	"en": {
-		"constitution": "Create or update .specify/constitution.md with project principles.",
-		"specify":      "Define what to build in .specify/specs/<feature>/spec.md (what and why, no tech).",
-		"plan":         "Create technical plan in .specify/specs/<feature>/plan.md.",
-		"tasks":        "Break down plan into atomic tasks in .specify/specs/<feature>/tasks.md.",
-		"implement":    "Execute tasks one at a time; do not skip ahead.",
-		"converge":     "Compare implementation against spec, plan, and tasks; list gaps.",
-	},
-	"pt": {
-		"constitution": "Crie ou atualize .specify/constitution.md com os princípios do projeto.",
-		"specify":      "Defina o que construir em .specify/specs/<feature>/spec.md (o quê e por quê, sem tech).",
-		"plan":         "Crie o plano técnico em .specify/specs/<feature>/plan.md.",
-		"tasks":        "Quebre o plano em tarefas atômicas em .specify/specs/<feature>/tasks.md.",
-		"implement":    "Execute as tarefas uma de cada vez; não pule etapas.",
-		"converge":     "Compare a implementação com spec, plan e tasks; liste lacunas.",
-	},
-	"es": {
-		"constitution": "Crea o actualiza .specify/constitution.md con los principios del proyecto.",
-		"specify":      "Define qué construir en .specify/specs/<feature>/spec.md (qué y por qué, sin tech).",
-		"plan":         "Crea el plan técnico en .specify/specs/<feature>/plan.md.",
-		"tasks":        "Desglosa el plan en tareas atómicas en .specify/specs/<feature>/tasks.md.",
-		"implement":    "Ejecuta las tareas una a la vez; no te adelantes.",
-		"converge":     "Compara la implementación con spec, plan y tasks; lista brechas.",
-	},
-}
-
 // SkillContent returns SKILL.md markdown with YAML frontmatter for LayoutSkills.
 func SkillContent(step, projectName, locale string) string {
 	return skillDocument(step, projectName, locale, true)
@@ -135,40 +80,31 @@ func CommandContent(step, projectName, locale string) string {
 }
 
 func skillDocument(step, projectName, locale string, withFrontmatter bool) string {
-	locale = NormalizeLocale(locale)
-	texts := skillLocales[locale]
-	commands := skillCommands[locale]
-	if commands == nil {
-		texts = skillLocales["en"]
-		commands = skillCommands["en"]
-	}
-
-	desc, ok := commands[step]
-	if !ok {
-		desc = texts.defaultDesc
-	}
-
+	texts, body := lookupSkillBody(locale, step)
 	skillName := NormalizeSkillDirName(step)
-	body := fmt.Sprintf(`# %s
 
-%s: %s
-
-## %s
-
-%s
-
-## %s
-
-- Constitution: .specify/constitution.md
-- Spec: .specify/specs/<feature>/spec.md
-- Plan: .specify/specs/<feature>/plan.md
-- Tasks: .specify/specs/<feature>/tasks.md
-`, skillName, texts.project, projectName, texts.instruction, desc, texts.section)
-
-	if withFrontmatter {
-		return skillFrontmatter(skillName, desc) + body
+	var b strings.Builder
+	fmt.Fprintf(&b, "# %s\n\n", skillName)
+	fmt.Fprintf(&b, "%s: %s\n\n", texts.project, projectName)
+	fmt.Fprintf(&b, "## %s\n\n%s\n\n", texts.instruction, body.Summary)
+	if len(body.Steps) > 0 {
+		fmt.Fprintf(&b, "## %s\n\n%s\n\n", texts.steps, formatBulletList(body.Steps))
 	}
-	return body
+	if len(body.Warnings) > 0 {
+		fmt.Fprintf(&b, "## %s\n\n%s\n\n", texts.warnings, formatWarningList(body.Warnings))
+	}
+	fmt.Fprintf(&b, "## %s\n\n%s\n\n", texts.flow, formatSDDFlow(step))
+	fmt.Fprintf(&b, "## %s\n\n", texts.section)
+	b.WriteString("- Constitution: .specify/constitution.md\n")
+	b.WriteString("- Spec: .specify/specs/<feature>/spec.md\n")
+	b.WriteString("- Plan: .specify/specs/<feature>/plan.md\n")
+	b.WriteString("- Tasks: .specify/specs/<feature>/tasks.md\n")
+
+	out := b.String()
+	if withFrontmatter {
+		return skillFrontmatter(skillName, body.Summary) + out
+	}
+	return out
 }
 
 func skillFrontmatter(name, description string) string {

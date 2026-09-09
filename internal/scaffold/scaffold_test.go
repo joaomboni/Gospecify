@@ -112,9 +112,12 @@ func TestSkillContentDescriptionByLocale(t *testing.T) {
 	pt := SkillContent("specify", "demo-app", "pt")
 	es := SkillContent("specify", "demo-app", "es")
 
-	enDesc := strconv.Quote(skillCommands["en"]["specify"])
-	ptDesc := strconv.Quote(skillCommands["pt"]["specify"])
-	esDesc := strconv.Quote(skillCommands["es"]["specify"])
+	_, enBody := lookupSkillBody("en", "specify")
+	_, ptBody := lookupSkillBody("pt", "specify")
+	_, esBody := lookupSkillBody("es", "specify")
+	enDesc := strconv.Quote(enBody.Summary)
+	ptDesc := strconv.Quote(ptBody.Summary)
+	esDesc := strconv.Quote(esBody.Summary)
 
 	if !strings.Contains(en, "description: "+enDesc) {
 		t.Fatalf("expected English description %s in:\n%s", enDesc, en)
@@ -132,12 +135,16 @@ func TestSkillContentDescriptionByLocale(t *testing.T) {
 
 func TestSkillContentUnknownLocaleFallback(t *testing.T) {
 	out := SkillContent("specify", "demo-app", "fr")
-	enDesc := strconv.Quote(skillCommands["en"]["specify"])
+	_, enBody := lookupSkillBody("en", "specify")
+	enDesc := strconv.Quote(enBody.Summary)
 	if !strings.Contains(out, "description: "+enDesc) {
 		t.Fatalf("expected English fallback description: %s", out)
 	}
 	if !strings.Contains(out, "## Instruction") {
 		t.Fatalf("expected English section headers on fallback: %s", out)
+	}
+	if !strings.Contains(out, "## Steps") || !strings.Contains(out, "## Warnings") {
+		t.Fatalf("expected rich English body on locale fallback: %s", out)
 	}
 }
 
@@ -148,6 +155,33 @@ func TestSkillContentPortuguese(t *testing.T) {
 	}
 	if !strings.Contains(out, "Defina o que construir") {
 		t.Fatalf("expected Portuguese skill description: %s", out)
+	}
+	if !strings.Contains(out, "## Passos") {
+		t.Fatalf("expected Portuguese steps section: %s", out)
+	}
+	if !strings.Contains(out, "## Avisos") {
+		t.Fatalf("expected Portuguese warnings section: %s", out)
+	}
+	if !strings.Contains(out, "**specify**") {
+		t.Fatalf("expected current phase highlighted in SDD flow: %s", out)
+	}
+}
+
+func TestSkillContentRichSectionsAllSteps(t *testing.T) {
+	for _, step := range domain.SkillNames() {
+		out := SkillContent(step, "demo-app", "en")
+		if !strings.Contains(out, "## Steps") {
+			t.Fatalf("step %s: missing Steps section:\n%s", step, out)
+		}
+		if !strings.Contains(out, "## Warnings") {
+			t.Fatalf("step %s: missing Warnings section:\n%s", step, out)
+		}
+		if !strings.Contains(out, "## SDD flow") {
+			t.Fatalf("step %s: missing SDD flow section:\n%s", step, out)
+		}
+		if !strings.Contains(out, "**"+step+"**") {
+			t.Fatalf("step %s: expected highlighted phase in flow:\n%s", step, out)
+		}
 	}
 }
 
@@ -181,6 +215,10 @@ func TestInitGenericNoSkillMarkdown(t *testing.T) {
 	}
 	if strings.HasPrefix(string(data), "---") {
 		t.Fatalf("generic command must not have frontmatter: %s", data)
+	}
+	text := string(data)
+	if !strings.Contains(text, "## Steps") || !strings.Contains(text, "## Warnings") {
+		t.Fatalf("expected rich generic command on init: %s", text)
 	}
 
 	skillPath := filepath.Join(root, ".specify", "commands", "gospecify-specify", "SKILL.md")
@@ -219,8 +257,14 @@ func TestInitCursorSkillHasFrontmatter(t *testing.T) {
 	if !strings.Contains(text, "name: gospecify-specify\n") {
 		t.Fatalf("expected name in skill file: %s", text)
 	}
-	ptDesc := strconv.Quote(skillCommands["pt"]["specify"])
+	ptDesc := strconv.Quote(func() string {
+		_, body := lookupSkillBody("pt", "specify")
+		return body.Summary
+	}())
 	if !strings.Contains(text, "description: "+ptDesc) {
 		t.Fatalf("expected Portuguese description in skill file: %s", text)
+	}
+	if !strings.Contains(text, "## Passos") {
+		t.Fatalf("expected rich steps section in skill file: %s", text)
 	}
 }

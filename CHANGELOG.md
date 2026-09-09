@@ -11,6 +11,7 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Added
 
+- Skills/comandos gerenciados com conteúdo mais rico por fase: passos, avisos anti-padrão e referência ao fluxo SDD (`en` / `pt` / `es`)
 - Comando `gospecify upgrade-skills` — regenera skills/comandos gerenciados em projeto já inicializado, sem alterar constitution nem specs
 - Flag `upgrade-skills --dry-run` para pré-visualizar arquivos que seriam sobrescritos
 - Skills geradas para Cursor, Copilot e Claude (`SKILL.md`) passam a incluir frontmatter YAML com `name` e `description`
