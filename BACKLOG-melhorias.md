@@ -35,6 +35,11 @@
   - Passo a passo por fase, avisos (“não pule plan”), referência ao fluxo SDD  
   - Entregar **depois** de M02, para que `upgrade-skills` propague o conteúdo novo
 
+- [x] **M19 — Proteger arquivos editados, gate de testes e rule do Cursor**  
+  - Slug: `feature-protegerSkills` (spec em `.specify/specs/feature-protegerSkills/`)  
+  - `upgrade-skills` pula arquivos editados; `--force` sobrescreve  
+  - Skills com gate de testes e rastreabilidade; rule que aponta para a constitution
+
 - [ ] **M04 — LICENSE (MIT)**  
   - Adicionar `LICENSE` na raiz  
   - Atualizar seção Licença no README
@@ -137,6 +142,7 @@
 | M01 | `feature-frontmatterYaml` | Unreleased | 2026-09-03 |
 | M02 | `feature-upgradeSkills` | Unreleased | 2026-09-09 |
 | M03 | `feature-skillsRicas` | Unreleased | 2026-09-09 |
+| M19 | `feature-protegerSkills` | Unreleased | 2026-12-30 |
 
 ---
 

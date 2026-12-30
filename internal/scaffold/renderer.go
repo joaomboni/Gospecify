@@ -99,6 +99,7 @@ func skillDocument(step, projectName, locale string, withFrontmatter bool) strin
 	b.WriteString("- Spec: .specify/specs/<feature>/spec.md\n")
 	b.WriteString("- Plan: .specify/specs/<feature>/plan.md\n")
 	b.WriteString("- Tasks: .specify/specs/<feature>/tasks.md\n")
+	b.WriteString("- Convergence: .specify/specs/<feature>/CONVERGENCE.md\n")
 
 	out := b.String()
 	if withFrontmatter {

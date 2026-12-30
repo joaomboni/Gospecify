@@ -79,8 +79,9 @@ var skillBodies = map[string]map[string]skillBody{
 			Summary: "Define what to build in .specify/specs/<feature>/spec.md (what and why, no tech).",
 			Steps: []string{
 				"Read .specify/constitution.md and clarify the user goal in business language.",
+				"Ask the user about anything ambiguous before writing; do not fill gaps with assumptions.",
 				"Write the problem, user stories, acceptance criteria, and out of scope.",
-				"Keep criteria testable and free of stack or implementation choices.",
+				"Number the acceptance criteria (CA-01, CA-02, ...) and keep them testable and free of stack or implementation choices.",
 				"Stop when the spec answers what/why — do not open plan.md yet.",
 			},
 			Warnings: []string{
@@ -91,9 +92,10 @@ var skillBodies = map[string]map[string]skillBody{
 		"plan": {
 			Summary: "Create the technical plan in .specify/specs/<feature>/plan.md aligned to the approved spec.",
 			Steps: []string{
-				"Read the feature spec.md and constitution before proposing tech.",
+				"Read the feature spec.md and constitution before proposing tech. If spec.md is missing or still the generated scaffold, stop and tell the user.",
 				"Describe stack, architecture, affected files, and how the plan implements each acceptance criterion.",
-				"Note risks and test strategy at a technical level.",
+				"Note technical risks.",
+				"Write a Test strategy section: what is unit or integration tested and the command to run. Use a manual script only when automation is not viable, and justify it.",
 				"Stop when the plan is reviewable — do not implement yet.",
 			},
 			Warnings: []string{
@@ -104,9 +106,11 @@ var skillBodies = map[string]map[string]skillBody{
 		"tasks": {
 			Summary: "Break the plan into atomic, verifiable tasks in .specify/specs/<feature>/tasks.md.",
 			Steps: []string{
-				"Read plan.md and derive small tasks that map to the plan sections.",
+				"Read spec.md and plan.md and derive small tasks that map to the plan sections. If either is missing or still the generated scaffold, stop and tell the user.",
+				"Reference the acceptance criteria each task covers (e.g. CA-01) and check that every criterion has at least one task.",
 				"Make each task checkable (one clear outcome).",
 				"Order tasks so the project stays buildable as work progresses.",
+				"In every phase that changes code, include writing and running the tests. For bug fixes, include a test that fails before the fix and passes after it.",
 				"Do not start implementation until tasks are reviewed.",
 			},
 			Warnings: []string{
@@ -117,14 +121,16 @@ var skillBodies = map[string]map[string]skillBody{
 		"implement": {
 			Summary: "Execute tasks one at a time; do not skip ahead.",
 			Steps: []string{
+				"Read spec.md, plan.md, and tasks.md. If any is missing or still the generated scaffold, stop and tell the user.",
 				"Pick exactly one unchecked task from tasks.md.",
 				"Follow constitution and the feature plan while implementing that task only.",
-				"Validate the task outcome (tests or manual check as appropriate).",
-				"Mark the task done, then stop or take the next single task.",
+				"For code tasks, write the test in the same step and run the relevant suite; follow the constitution's testing rules.",
+				"Mark the task `[x]` only after the suite passes (or the manual check justified in the plan was performed), then stop or take the next single task.",
 			},
 			Warnings: []string{
 				"Do not implement multiple tasks in one pass.",
 				"Do not ignore constitution or jump to unplanned work.",
+				"Do not leave running the tests to the user or advance while the suite is failing.",
 			},
 		},
 		"converge": {
@@ -133,10 +139,11 @@ var skillBodies = map[string]map[string]skillBody{
 				"Re-read spec acceptance criteria, plan decisions, and tasks status.",
 				"Inspect the implementation for each criterion and note evidence.",
 				"List gaps, mismatches, and missing tests explicitly.",
+				"Record the result in .specify/specs/<feature>/CONVERGENCE.md: for each criterion, its status, evidence (file, test, or command run), and gap.",
 				"Propose only the follow-ups needed to close gaps — do not invent new scope.",
 			},
 			Warnings: []string{
-				"Do not mark the feature done without evidence against the spec.",
+				"Do not mark the feature done without evidence against the spec; mark what was not checked as not verified.",
 				"Do not quietly expand scope during convergence.",
 			},
 		},
@@ -159,8 +166,9 @@ var skillBodies = map[string]map[string]skillBody{
 			Summary: "Defina o que construir em .specify/specs/<feature>/spec.md (o quê e por quê, sem tech).",
 			Steps: []string{
 				"Leia .specify/constitution.md e esclareça o objetivo em linguagem de negócio.",
+				"Pergunte ao usuário sobre o que estiver ambíguo antes de escrever; não preencha lacunas com suposições.",
 				"Escreva problema, histórias de usuário, critérios de aceite e fora de escopo.",
-				"Mantenha critérios testáveis e livres de stack ou decisões de implementação.",
+				"Numere os critérios de aceite (CA-01, CA-02, ...) e mantenha-os testáveis e livres de stack ou decisões de implementação.",
 				"Pare quando a spec responder o quê/por quê — não abra plan.md ainda.",
 			},
 			Warnings: []string{
@@ -171,9 +179,10 @@ var skillBodies = map[string]map[string]skillBody{
 		"plan": {
 			Summary: "Crie o plano técnico em .specify/specs/<feature>/plan.md alinhado à spec aprovada.",
 			Steps: []string{
-				"Leia a spec.md da feature e a constitution antes de propor tech.",
+				"Leia a spec.md da feature e a constitution antes de propor tech. Se a spec.md não existir ou ainda for o scaffold gerado, pare e avise o usuário.",
 				"Descreva stack, arquitetura, arquivos afetados e como o plan cobre cada critério de aceite.",
-				"Anote riscos e estratégia de testes em nível técnico.",
+				"Anote os riscos técnicos.",
+				"Escreva a seção Estratégia de testes: o que é unitário ou integração e o comando a rodar. Use roteiro manual só quando a automação for inviável, e justifique.",
 				"Pare quando o plan estiver revisável — não implemente ainda.",
 			},
 			Warnings: []string{
@@ -184,9 +193,11 @@ var skillBodies = map[string]map[string]skillBody{
 		"tasks": {
 			Summary: "Quebre o plan em tarefas atômicas e verificáveis em .specify/specs/<feature>/tasks.md.",
 			Steps: []string{
-				"Leia plan.md e derive tarefas pequenas alinhadas às seções do plan.",
+				"Leia spec.md e plan.md e derive tarefas pequenas alinhadas às seções do plan. Se um deles não existir ou ainda for o scaffold gerado, pare e avise o usuário.",
+				"Cite em cada tarefa os critérios de aceite que ela atende (ex.: CA-01) e confira se todo critério tem ao menos uma tarefa.",
 				"Torne cada tarefa checável (um resultado claro).",
 				"Ordene as tarefas para o projeto permanecer construível ao avançar.",
+				"Em toda fase que altere código, inclua escrever e executar os testes. Em correção de bug, inclua um teste que falha antes e passa depois.",
 				"Não inicie a implementação até as tasks serem revisadas.",
 			},
 			Warnings: []string{
@@ -197,14 +208,16 @@ var skillBodies = map[string]map[string]skillBody{
 		"implement": {
 			Summary: "Execute as tarefas uma de cada vez; não pule etapas.",
 			Steps: []string{
+				"Leia spec.md, plan.md e tasks.md. Se algum não existir ou ainda for o scaffold gerado, pare e avise o usuário.",
 				"Escolha exatamente uma task não marcada em tasks.md.",
 				"Siga a constitution e o plan da feature ao implementar só essa task.",
-				"Valide o resultado (testes ou verificação adequada).",
-				"Marque a task como feita e pare, ou pegue a próxima única task.",
+				"Em tarefa de código, escreva o teste no mesmo passo e execute a suíte relevante; siga as regras de testes da constitution.",
+				"Marque a task com `[x]` só depois da suíte verde (ou da verificação manual justificada no plan ter sido executada) e pare, ou pegue a próxima única task.",
 			},
 			Warnings: []string{
 				"Não implemente várias tasks de uma vez.",
 				"Não ignore a constitution nem salte para trabalho não planejado.",
+				"Não deixe a execução dos testes para o usuário nem avance com a suíte falhando.",
 			},
 		},
 		"converge": {
@@ -213,10 +226,11 @@ var skillBodies = map[string]map[string]skillBody{
 				"Releia critérios de aceite, decisões do plan e status das tasks.",
 				"Inspecione a implementação por critério e anote evidências.",
 				"Liste lacunas, divergências e testes faltantes de forma explícita.",
+				"Registre o resultado em .specify/specs/<feature>/CONVERGENCE.md: para cada critério, o status, a evidência (arquivo, teste ou comando executado) e a lacuna.",
 				"Proponha só os follow-ups necessários — não invente escopo novo.",
 			},
 			Warnings: []string{
-				"Não considere a feature pronta sem evidência contra a spec.",
+				"Não considere a feature pronta sem evidência contra a spec; marque como não verificado o que não foi checado.",
 				"Não expanda o escopo em silêncio durante a convergência.",
 			},
 		},
@@ -239,8 +253,9 @@ var skillBodies = map[string]map[string]skillBody{
 			Summary: "Define qué construir en .specify/specs/<feature>/spec.md (qué y por qué, sin tech).",
 			Steps: []string{
 				"Lee .specify/constitution.md y aclara el objetivo en lenguaje de negocio.",
+				"Pregunta al usuario sobre lo que sea ambiguo antes de escribir; no llenes vacíos con suposiciones.",
 				"Escribe el problema, historias de usuario, criterios de aceptación y fuera de alcance.",
-				"Mantén criterios verificables y libres de stack o decisiones de implementación.",
+				"Numera los criterios de aceptación (CA-01, CA-02, ...) y mantenlos verificables y libres de stack o decisiones de implementación.",
 				"Detente cuando la spec responda qué/por qué — no abras plan.md todavía.",
 			},
 			Warnings: []string{
@@ -251,9 +266,10 @@ var skillBodies = map[string]map[string]skillBody{
 		"plan": {
 			Summary: "Crea el plan técnico en .specify/specs/<feature>/plan.md alineado a la spec aprobada.",
 			Steps: []string{
-				"Lee la spec.md de la feature y la constitution antes de proponer tech.",
+				"Lee la spec.md de la feature y la constitution antes de proponer tech. Si spec.md no existe o sigue siendo el scaffold generado, detente y avisa al usuario.",
 				"Describe stack, arquitectura, archivos afectados y cómo el plan cubre cada criterio.",
-				"Anota riesgos y estrategia de pruebas a nivel técnico.",
+				"Anota los riesgos técnicos.",
+				"Escribe la sección Estrategia de pruebas: qué es unitario o de integración y el comando a ejecutar. Usa un guion manual solo cuando la automatización sea inviable, y justifícalo.",
 				"Detente cuando el plan sea revisable — no implementes aún.",
 			},
 			Warnings: []string{
@@ -264,9 +280,11 @@ var skillBodies = map[string]map[string]skillBody{
 		"tasks": {
 			Summary: "Desglosa el plan en tareas atómicas y verificables en .specify/specs/<feature>/tasks.md.",
 			Steps: []string{
-				"Lee plan.md y deriva tareas pequeñas alineadas a las secciones del plan.",
+				"Lee spec.md y plan.md y deriva tareas pequeñas alineadas a las secciones del plan. Si alguno no existe o sigue siendo el scaffold generado, detente y avisa al usuario.",
+				"Cita en cada tarea los criterios de aceptación que cubre (ej.: CA-01) y comprueba que todo criterio tenga al menos una tarea.",
 				"Haz cada tarea verificable (un resultado claro).",
 				"Ordena las tareas para que el proyecto siga siendo construible.",
+				"En toda fase que cambie código, incluye escribir y ejecutar las pruebas. En correcciones de bugs, incluye una prueba que falle antes y pase después.",
 				"No inicies la implementación hasta revisar las tasks.",
 			},
 			Warnings: []string{
@@ -277,14 +295,16 @@ var skillBodies = map[string]map[string]skillBody{
 		"implement": {
 			Summary: "Ejecuta las tareas una a la vez; no te adelantes.",
 			Steps: []string{
+				"Lee spec.md, plan.md y tasks.md. Si alguno no existe o sigue siendo el scaffold generado, detente y avisa al usuario.",
 				"Elige exactamente una task sin marcar en tasks.md.",
 				"Sigue la constitution y el plan de la feature al implementar solo esa task.",
-				"Valida el resultado (pruebas o verificación adecuada).",
-				"Marca la task como hecha y detente, o toma la siguiente única task.",
+				"En tareas de código, escribe la prueba en el mismo paso y ejecuta la suite relevante; sigue las reglas de pruebas de la constitution.",
+				"Marca la task con `[x]` solo cuando la suite pase (o se haya realizado la verificación manual justificada en el plan) y detente, o toma la siguiente única task.",
 			},
 			Warnings: []string{
 				"No implementes varias tasks de una vez.",
 				"No ignores la constitution ni saltes a trabajo no planificado.",
+				"No dejes la ejecución de las pruebas al usuario ni avances con la suite fallando.",
 			},
 		},
 		"converge": {
@@ -293,10 +313,11 @@ var skillBodies = map[string]map[string]skillBody{
 				"Relee criterios de aceptación, decisiones del plan y estado de las tasks.",
 				"Inspecciona la implementación por criterio y anota evidencias.",
 				"Lista brechas, divergencias y pruebas faltantes de forma explícita.",
+				"Registra el resultado en .specify/specs/<feature>/CONVERGENCE.md: para cada criterio, el estado, la evidencia (archivo, prueba o comando ejecutado) y la brecha.",
 				"Propón solo los follow-ups necesarios — no inventes alcance nuevo.",
 			},
 			Warnings: []string{
-				"No des por hecha la feature sin evidencia frente a la spec.",
+				"No des por hecha la feature sin evidencia frente a la spec; marca como no verificado lo que no se comprobó.",
 				"No amplíes el alcance en silencio durante la convergencia.",
 			},
 		},

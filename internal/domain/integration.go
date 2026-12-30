@@ -8,6 +8,8 @@ type Integration struct {
 	DisplayName string
 	SkillsRoot  string
 	Layout      IntegrationLayout
+	// RulePath is the slash-separated path of the always-applied rule; empty when unsupported.
+	RulePath string
 }
 
 // IntegrationLayout defines where skill files are installed.
@@ -24,6 +26,7 @@ var integrations = []Integration{
 		DisplayName: "Cursor",
 		SkillsRoot:  ".cursor/skills",
 		Layout:      LayoutSkills,
+		RulePath:    ".cursor/rules/gospecify.mdc",
 	},
 	{
 		Key:         "copilot",

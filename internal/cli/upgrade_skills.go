@@ -12,12 +12,12 @@ import (
 )
 
 func newUpgradeSkillsCmd() *cobra.Command {
-	var dryRun bool
+	var dryRun, force bool
 
 	cmd := &cobra.Command{
 		Use:   "upgrade-skills",
 		Short: "Regenerate managed skills/commands in an existing project",
-		Long:  "Update only GoSpecify-managed skill or command files for the project's configured integration. Does not modify constitution.md or .specify/specs/**. Overwrites managed gospecify-* files; use --dry-run to preview.",
+		Long:  "Update only GoSpecify-managed skill, command, or rule files for the project's configured integration. Does not modify constitution.md or .specify/specs/**. Files you edited are skipped; use --force to overwrite them and --dry-run to preview.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cwd, err := os.Getwd()
@@ -50,9 +50,10 @@ func newUpgradeSkillsCmd() *cobra.Command {
 				Integration: integration,
 				Locale:      locale,
 				DryRun:      dryRun,
+				Force:       force,
 			}
 
-			logVerbose("project=%s integration=%s locale=%s dryRun=%v", projectRoot, integration.Key, locale, dryRun)
+			logVerbose("project=%s integration=%s locale=%s dryRun=%v force=%v", projectRoot, integration.Key, locale, dryRun, force)
 
 			result, err := scaffold.RunUpgradeSkills(opts)
 			if err != nil {
@@ -65,6 +66,7 @@ func newUpgradeSkillsCmd() *cobra.Command {
 	}
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "List files that would be updated without writing")
+	cmd.Flags().BoolVar(&force, "force", false, "Overwrite managed files even if they were edited")
 
 	return cmd
 }
@@ -72,24 +74,42 @@ func newUpgradeSkillsCmd() *cobra.Command {
 func printUpgradeSkillsResult(projectRoot, integrationKey, locale string, result scaffold.UpgradeSkillsResult) {
 	if result.DryRun {
 		fmt.Println(i18n.T("upgrade_skills.dry_run.title"))
-	} else {
+	} else if len(result.Paths) > 0 {
 		fmt.Println(i18n.T("upgrade_skills.success.title"))
+	} else {
+		fmt.Println(i18n.T("upgrade_skills.up_to_date"))
 	}
 	fmt.Println()
 	fmt.Printf(i18n.T("upgrade_skills.success.directory")+"\n", projectRoot)
 	fmt.Printf(i18n.T("upgrade_skills.success.integration")+"\n", integrationKey)
 	fmt.Printf(i18n.T("upgrade_skills.success.locale")+"\n", locale)
-	fmt.Println()
 	if result.DryRun {
-		fmt.Println(i18n.T("upgrade_skills.dry_run.files"))
+		if len(result.Paths) == 0 {
+			fmt.Println()
+			fmt.Println(i18n.T("upgrade_skills.up_to_date"))
+		}
+		printFileList("upgrade_skills.dry_run.files", result.Paths)
+		printFileList("upgrade_skills.dry_run.skipped", result.Skipped)
 	} else {
-		fmt.Println(i18n.T("upgrade_skills.success.files"))
+		printFileList("upgrade_skills.success.files", result.Paths)
+		printFileList("upgrade_skills.success.skipped", result.Skipped)
 	}
-	for _, p := range result.Paths {
-		fmt.Printf(i18n.T("upgrade_skills.success.file_line")+"\n", p)
+	if len(result.Skipped) > 0 {
+		fmt.Println(i18n.T("upgrade_skills.skipped.hint"))
 	}
-	if !result.DryRun {
+	if !result.DryRun && len(result.Paths) > 0 {
 		fmt.Println()
 		fmt.Println(i18n.T("upgrade_skills.success.hint"))
+	}
+}
+
+func printFileList(titleKey string, paths []string) {
+	if len(paths) == 0 {
+		return
+	}
+	fmt.Println()
+	fmt.Println(i18n.T(titleKey))
+	for _, p := range paths {
+		fmt.Printf(i18n.T("upgrade_skills.success.file_line")+"\n", p)
 	}
 }

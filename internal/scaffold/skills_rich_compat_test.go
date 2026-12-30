@@ -63,6 +63,7 @@ func TestInitAndUpgradeGenericRichContent(t *testing.T) {
 		ProjectName: "demo",
 		Integration: mustIntegration(t, "generic"),
 		Locale:      "es",
+		Force:       true,
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -107,6 +108,7 @@ func TestUpgradeSkillsPropagatesRichBodyPreservingSDD(t *testing.T) {
 		ProjectName: "demo",
 		Integration: mustIntegration(t, "copilot"),
 		Locale:      "pt",
+		Force:       true,
 	}); err != nil {
 		t.Fatal(err)
 	}

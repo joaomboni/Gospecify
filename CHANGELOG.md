@@ -9,8 +9,16 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Changed
+
+- `gospecify upgrade-skills` não sobrescreve mais arquivos editados ou sem hash em `managed.json`: eles são pulados e listados. Use `--force` para o comportamento anterior
+- Skills pedem esclarecimento de ambiguidades, critérios numerados (`CA-01`), tarefas ligadas a critérios, testes executados antes do `[x]` e registro em `CONVERGENCE.md`; `plan`, `tasks` e `implement` param se o artefato anterior não estiver preenchido
+- Templates de constitution, spec e tasks alinhados a essas regras
+
 ### Added
 
+- Flag `upgrade-skills --force`
+- Rule `.cursor/rules/gospecify.mdc` na integração `cursor-agent`, que orienta o agente a ler a constitution
 - Skills/comandos gerenciados com conteúdo mais rico por fase: passos, avisos anti-padrão e referência ao fluxo SDD (`en` / `pt` / `es`)
 - Comando `gospecify upgrade-skills` — regenera skills/comandos gerenciados em projeto já inicializado, sem alterar constitution nem specs
 - Flag `upgrade-skills --dry-run` para pré-visualizar arquivos que seriam sobrescritos
@@ -23,6 +31,8 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Fixed
 
+- Template `tasks.md` em inglês gerava o conteúdo do `plan.md`
+- Testes de integração da CLI eram pulados em silêncio por um caminho de build incorreto
 - Selecionar português ou espanhol no `init` não deixava mais os arquivos `.specify/` em inglês
 
 ### Added

@@ -26,6 +26,8 @@ type UpgradeSkillsOptions struct {
 	Integration Integration
 	Locale      string
 	DryRun      bool
+	// Force overwrites managed files even when they were edited.
+	Force bool
 }
 
 // ProjectConfig holds fields read from .specify/config.toml.

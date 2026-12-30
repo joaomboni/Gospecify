@@ -137,10 +137,8 @@ func writeManagedManifestForTree(root string) error {
 }
 
 func writeIntegrationFiles(root string, opts domain.InitOptions) error {
-	for _, step := range domain.SkillNames() {
-		content := IntegrationSkillContent(opts.Integration, step, opts.ProjectName, opts.Locale)
-		dest := IntegrationSkillAbsPath(root, opts.Integration, step)
-		if err := writeFile(dest, content); err != nil {
+	for _, file := range integrationFiles(opts.Integration, opts.ProjectName, opts.Locale) {
+		if err := writeFile(filepath.Join(root, filepath.FromSlash(file.RelPath)), file.Content); err != nil {
 			return err
 		}
 	}

@@ -55,6 +55,7 @@ func TestRunUpgradeSkillsCursorPreservesSDD(t *testing.T) {
 		Integration: mustIntegration(t, "cursor-agent"),
 		Locale:      "pt",
 		DryRun:      false,
+		Force:       true,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -62,8 +63,9 @@ func TestRunUpgradeSkillsCursorPreservesSDD(t *testing.T) {
 	if result.DryRun {
 		t.Fatal("expected DryRun=false")
 	}
-	if len(result.Paths) != len(domain.SkillNames()) {
-		t.Fatalf("expected %d paths, got %d", len(domain.SkillNames()), len(result.Paths))
+	// Every skill plus the Cursor rule.
+	if want := len(domain.SkillNames()) + 1; len(result.Paths) != want {
+		t.Fatalf("expected %d paths, got %d", want, len(result.Paths))
 	}
 
 	skill := mustRead(t, skillPath)
@@ -113,6 +115,7 @@ func TestRunUpgradeSkillsGeneric(t *testing.T) {
 		ProjectName: "demo",
 		Integration: mustIntegration(t, "generic"),
 		Locale:      "en",
+		Force:       true,
 	}); err != nil {
 		t.Fatal(err)
 	}

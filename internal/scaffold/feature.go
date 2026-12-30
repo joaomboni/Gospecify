@@ -58,18 +58,27 @@ func writeFeatureArtifacts(root string, data TemplateData, featureSlug, locale s
 	return nil
 }
 
-func updateManagedManifest(projectRoot string, relPaths []string) error {
-	manifestPath := filepath.Join(projectRoot, ".specify", "managed.json")
+// loadManagedManifest reads managed.json; a missing file yields an empty manifest.
+func loadManagedManifest(projectRoot string) (managedManifest, error) {
 	var manifest managedManifest
-	if data, err := os.ReadFile(manifestPath); err == nil {
+	data, err := os.ReadFile(filepath.Join(projectRoot, ".specify", "managed.json"))
+	if err == nil {
 		if err := json.Unmarshal(data, &manifest); err != nil {
-			return fmt.Errorf("parse managed.json: %w", err)
+			return manifest, fmt.Errorf("parse managed.json: %w", err)
 		}
 	} else if !os.IsNotExist(err) {
-		return fmt.Errorf("read managed.json: %w", err)
+		return manifest, fmt.Errorf("read managed.json: %w", err)
 	}
 	if manifest.Files == nil {
 		manifest.Files = map[string]string{}
+	}
+	return manifest, nil
+}
+
+func updateManagedManifest(projectRoot string, relPaths []string) error {
+	manifest, err := loadManagedManifest(projectRoot)
+	if err != nil {
+		return err
 	}
 	for _, rel := range relPaths {
 		abs := filepath.Join(projectRoot, filepath.FromSlash(rel))

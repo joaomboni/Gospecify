@@ -59,5 +59,9 @@
   "upgrade_skills.success.files": "Updated files:",
   "upgrade_skills.dry_run.files": "Would update:",
   "upgrade_skills.success.file_line": "  - %s",
-  "upgrade_skills.success.hint": "Review the diff, then commit. constitution.md and .specify/specs/ were not modified."
+  "upgrade_skills.success.hint": "Review the diff, then commit. constitution.md and .specify/specs/ were not modified.",
+  "upgrade_skills.up_to_date": "No files needed updating.",
+  "upgrade_skills.success.skipped": "Skipped (edited or not tracked by GoSpecify):",
+  "upgrade_skills.dry_run.skipped": "Would be skipped (edited or not tracked by GoSpecify):",
+  "upgrade_skills.skipped.hint": "To replace them with the current version and discard your edits, use --force."
 }

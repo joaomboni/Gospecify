@@ -18,11 +18,11 @@ func buildTestBinary(t *testing.T) string {
 	if runtime.GOOS == "windows" {
 		bin += ".exe"
 	}
-	cmd := exec.Command("go", "build", "-o", bin, "../../cmd/gospecify")
+	cmd := exec.Command("go", "build", "-o", bin, "./cmd/gospecify")
 	cmd.Dir = moduleRoot(t)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
-		t.Skipf("go build unavailable: %v\n%s", err, out)
+		t.Fatalf("go build failed: %v\n%s", err, out)
 	}
 	return bin
 }
@@ -272,7 +272,7 @@ func TestUpgradeSkillsDryRunCLI(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = os.Chdir(orig) })
 
-	init := exec.Command(bin, "init", "app", "--non-interactive", "--integration", "cursor-agent")
+	init := exec.Command(bin, "--lang", "en", "init", "app", "--non-interactive", "--integration", "cursor-agent")
 	if out, err := init.CombinedOutput(); err != nil {
 		t.Fatalf("init failed: %v\n%s", err, out)
 	}
@@ -286,7 +286,7 @@ func TestUpgradeSkillsDryRunCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	dry := exec.Command(bin, "upgrade-skills", "--dry-run")
+	dry := exec.Command(bin, "--lang", "pt", "upgrade-skills", "--dry-run")
 	out, err := dry.CombinedOutput()
 	if err != nil {
 		t.Fatalf("upgrade-skills --dry-run failed: %v\n%s", err, out)
@@ -344,7 +344,24 @@ func TestUpgradeSkillsRestoresFrontmatter(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	up := exec.Command(bin, "--lang", "pt", "upgrade-skills")
+	// Without --force the edited file is reported and kept.
+	skip := exec.Command(bin, "--lang", "pt", "upgrade-skills")
+	skipOut, err := skip.CombinedOutput()
+	if err != nil {
+		t.Fatalf("upgrade-skills failed: %v\n%s", err, skipOut)
+	}
+	if !strings.Contains(string(skipOut), "Pulados") || !strings.Contains(string(skipOut), "--force") {
+		t.Fatalf("expected skipped file and --force hint: %s", skipOut)
+	}
+	kept, err := os.ReadFile(skillPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(kept) != "# stale skill without frontmatter\n" {
+		t.Fatalf("edited skill must be kept without --force: %s", kept)
+	}
+
+	up := exec.Command(bin, "--lang", "pt", "upgrade-skills", "--force")
 	out, err := up.CombinedOutput()
 	if err != nil {
 		t.Fatalf("upgrade-skills failed: %v\n%s", err, out)
