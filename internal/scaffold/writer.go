@@ -49,7 +49,7 @@ func RunInit(opts domain.InitOptions) error {
 	if err != nil {
 		return fmt.Errorf("create temp workspace: %w", err)
 	}
-	defer os.RemoveAll(tempRoot)
+	defer func() { _ = os.RemoveAll(tempRoot) }()
 
 	data := NewTemplateData(opts.ProjectName, opts.FeatureSlug, opts.Integration.Key)
 
@@ -137,7 +137,9 @@ func writeSpecifyArtifacts(root string, data TemplateData, opts domain.InitOptio
 		f.Close()
 		return fmt.Errorf("encode config.toml: %w", err)
 	}
-	f.Close()
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("close config.toml: %w", err)
+	}
 
 	return nil
 }
@@ -314,12 +316,12 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	out, err := os.Create(dst)
 	if err != nil {
 		return err
 	}
-	defer out.Close()
+	defer func() { _ = out.Close() }()
 	if _, err := io.Copy(out, in); err != nil {
 		return err
 	}

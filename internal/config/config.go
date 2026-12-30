@@ -90,7 +90,7 @@ func Save(cfg UserConfig) error {
 	if err != nil {
 		return fmt.Errorf("write config: %w", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	if err := toml.NewEncoder(f).Encode(cfg); err != nil {
 		return fmt.Errorf("encode config: %w", err)
 	}

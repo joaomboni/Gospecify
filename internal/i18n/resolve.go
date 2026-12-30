@@ -5,12 +5,6 @@ import (
 	"strings"
 )
 
-var supported = map[string]string{
-	"en": "English",
-	"es": "Español",
-	"pt": "Português",
-}
-
 // NormalizeCode maps input to a supported locale code.
 func NormalizeCode(raw string) (string, error) {
 	raw = strings.TrimSpace(strings.ToLower(raw))
