@@ -134,7 +134,7 @@ func writeSpecifyArtifacts(root string, data TemplateData, opts domain.InitOptio
 		return fmt.Errorf("create config.toml: %w", err)
 	}
 	if err := toml.NewEncoder(f).Encode(cfg); err != nil {
-		f.Close()
+		_ = f.Close()
 		return fmt.Errorf("encode config.toml: %w", err)
 	}
 	if err := f.Close(); err != nil {
@@ -243,7 +243,7 @@ func fileHash(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	h := sha256.New()
 	if _, err := io.Copy(h, f); err != nil {
 		return "", err
