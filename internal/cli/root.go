@@ -60,6 +60,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(newUpgradeSkillsCmd())
 	root.AddCommand(newIntegrationCmd())
 	root.AddCommand(newLangCmd())
+	root.AddCommand(newGuardCmd())
 
 	return root
 }

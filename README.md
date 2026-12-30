@@ -141,8 +141,9 @@ gospecify --lang pt upgrade-skills --force
 | `gospecify create-feat --non-interactive` | Modo CI (exige `--feature`) |
 | `gospecify create-feat --force` | Sobrescreve arquivos gerenciados da feature |
 | `gospecify upgrade-skills` | Atualiza skills, comandos e rule gerenciados; pula os editados |
-| `gospecify upgrade-skills --force` | Sobrescreve também os arquivos editados |
+| `gospecify upgrade-skills --force` | Sobrescreve também os arquivos editados (exceto `hooks.json` e `protected-paths`) |
 | `gospecify upgrade-skills --dry-run` | Lista o que seria atualizado e pulado, sem gravar |
+| `gospecify guard` | Usado pelo hook do Cursor: lê o payload no stdin e responde `allow` ou `deny` |
 | `gospecify integration list` | Lista integrações disponíveis |
 | `gospecify --version` | Versão do CLI |
 | `gospecify --help` | Ajuda geral |
@@ -185,7 +186,7 @@ constitution  →  spec  →  plan  →  tasks  →  implement  →  converge
 
 | Key | Agente | Diretório instalado |
 |---|---|---|
-| `cursor-agent` | Cursor | `.cursor/skills/` e `.cursor/rules/gospecify.mdc` |
+| `cursor-agent` | Cursor | `.cursor/skills/`, `.cursor/rules/gospecify.mdc`, `.cursor/hooks.json` e `.cursor/hooks/` |
 | `copilot` | GitHub Copilot | `.github/skills/` |
 | `claude` | Claude Code | `.claude/skills/` |
 | `generic` | Qualquer agente | `.specify/commands/` |
@@ -195,6 +196,29 @@ Para `cursor-agent`, `copilot` e `claude`, cada `SKILL.md` inclui frontmatter YA
 Em projetos antigos, use `gospecify upgrade-skills` para regenerar esses arquivos com o formato e o texto atuais do CLI. O comando compara cada arquivo com o hash em `.specify/managed.json`: se foi editado, ou se não há hash registrado, ele é **pulado** e listado na saída. Use `--force` para sobrescrevê-lo. `constitution.md` e `.specify/specs/**` nunca são alterados.
 
 No Cursor, a rule `gospecify.mdc` (`alwaysApply: true`) orienta o agente a ler a constitution também fora das skills.
+
+### Proteção de caminhos (Cursor)
+
+Liste em `.specify/protected-paths` o que o agente não pode editar:
+
+```
+# um caminho por linha, relativo à raiz
+vendor/
+generated/
+config/producao.php
+```
+
+- Uma pasta protege tudo dentro dela; `*` vale dentro de um nível (`vendor-*`).
+- Sem linha ativa (padrão), nada é bloqueado.
+- O hook (`.cursor/hooks.json` → `.cursor/hooks/gospecify-guard.sh` → `gospecify guard`) nega criação, edição e exclusão. O agente também não consegue alterar a lista, a liberação nem o próprio hook.
+- Para liberar temporariamente, adicione o caminho em `.specify/local/allowed-paths` (não versionado). Apague a linha depois.
+
+Limitações:
+
+- **Comandos de terminal não são bloqueados** (`sed`, scripts, `mv`). A rule pede que o agente não contorne, mas isso não é uma barreira.
+- Com caminhos listados, cada dev precisa do `gospecify` no `PATH` ou em `~/go/bin`; sem ele, as edições são bloqueadas.
+- O hook usa `sh`. No Windows fora do WSL é preciso ter `sh` no `PATH` (ex.: Git Bash); sem isso, todas as edições do agente são bloqueadas.
+- Se já existir um `.cursor/hooks.json`, ele não é alterado (nem com `--force`); o CLI mostra o trecho a mesclar.
 
 Nova integração = **atualizar esta tabela + README + CHANGELOG**.
 
@@ -216,6 +240,9 @@ Após `gospecify init`, o projeto alvo contém:
 │           └── tasks.md
 ├── .cursor/skills/           # se integração cursor
 ├── .cursor/rules/gospecify.mdc  # se integração cursor
+├── .cursor/hooks.json        # se integração cursor
+├── .cursor/hooks/            # se integração cursor
+├── .specify/protected-paths  # caminhos que o agente não edita (vazio por padrão)
 └── .gitignore
 ```
 

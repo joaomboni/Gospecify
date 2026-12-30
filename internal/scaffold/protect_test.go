@@ -113,7 +113,7 @@ func TestUpgradeSkipsUntrackedFile(t *testing.T) {
 	mustWrite(t, filepath.Join(root, ".specify", "managed.json"), `{"files":{}}`)
 
 	result := upgradeToPT(t, root, false, false)
-	if len(result.Paths) != 0 || len(result.Skipped) != len(domain.SkillNames())+1 {
+	if len(result.Paths) != 0 || len(result.Skipped) != len(domain.SkillNames())+2 {
 		t.Fatalf("paths=%v skipped=%v", result.Paths, result.Skipped)
 	}
 }

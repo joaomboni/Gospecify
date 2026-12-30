@@ -10,6 +10,9 @@ type Integration struct {
 	Layout      IntegrationLayout
 	// RulePath is the slash-separated path of the always-applied rule; empty when unsupported.
 	RulePath string
+	// HooksPath and GuardScriptPath are empty when the integration has no hook support.
+	HooksPath       string
+	GuardScriptPath string
 }
 
 // IntegrationLayout defines where skill files are installed.
@@ -22,11 +25,13 @@ const (
 
 var integrations = []Integration{
 	{
-		Key:         "cursor-agent",
-		DisplayName: "Cursor",
-		SkillsRoot:  ".cursor/skills",
-		Layout:      LayoutSkills,
-		RulePath:    ".cursor/rules/gospecify.mdc",
+		Key:             "cursor-agent",
+		DisplayName:     "Cursor",
+		SkillsRoot:      ".cursor/skills",
+		Layout:          LayoutSkills,
+		RulePath:        ".cursor/rules/gospecify.mdc",
+		HooksPath:       ".cursor/hooks.json",
+		GuardScriptPath: ".cursor/hooks/gospecify-guard.sh",
 	},
 	{
 		Key:         "copilot",

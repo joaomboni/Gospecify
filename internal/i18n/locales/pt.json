@@ -63,5 +63,10 @@
   "upgrade_skills.up_to_date": "Nenhum arquivo precisou ser atualizado.",
   "upgrade_skills.success.skipped": "Pulados (editados ou sem registro no GoSpecify):",
   "upgrade_skills.dry_run.skipped": "Seriam pulados (editados ou sem registro no GoSpecify):",
-  "upgrade_skills.skipped.hint": "Para substituí-los pela versão atual e descartar suas edições, use --force."
+  "upgrade_skills.skipped.hint": "Para substituí-los pela versão atual e descartar suas edições, use --force.",
+  "guard.deny.protected": "GoSpecify bloqueou %s em %s: caminho protegido por .specify/protected-paths. Pare, explique ao usuário por que a mudança é necessária e não contorne pelo terminal. Se o usuário aprovar, ele mesmo adiciona o caminho em .specify/local/allowed-paths.",
+  "guard.deny.self": "GoSpecify bloqueou %s em %s: o arquivo faz parte da proteção e só o usuário pode editá-lo, manualmente. Não contorne pelo terminal.",
+  "guard.deny.error": "GoSpecify bloqueou a edição porque não conseguiu verificar os caminhos protegidos: %s",
+  "guard.not_registered": "Atenção: %s já existia e não foi alterado, então a proteção de caminhos está inativa. Para ativar, mescle este conteúdo no arquivo:",
+  "guard.list_hint": "Liste em %s o que o agente não pode editar (sem linha ativa, nada é bloqueado)."
 }

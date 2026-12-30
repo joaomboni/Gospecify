@@ -63,5 +63,10 @@
   "upgrade_skills.up_to_date": "Ningún archivo necesitó actualización.",
   "upgrade_skills.success.skipped": "Omitidos (editados o sin registro en GoSpecify):",
   "upgrade_skills.dry_run.skipped": "Se omitirían (editados o sin registro en GoSpecify):",
-  "upgrade_skills.skipped.hint": "Para reemplazarlos por la versión actual y descartar sus ediciones, use --force."
+  "upgrade_skills.skipped.hint": "Para reemplazarlos por la versión actual y descartar sus ediciones, use --force.",
+  "guard.deny.protected": "GoSpecify bloqueó %s en %s: ruta protegida por .specify/protected-paths. Detente, explica al usuario por qué es necesario el cambio y no lo evites usando la terminal. Si el usuario aprueba, él mismo añade la ruta en .specify/local/allowed-paths.",
+  "guard.deny.self": "GoSpecify bloqueó %s en %s: el archivo forma parte de la protección y solo el usuario puede editarlo, manualmente. No lo evites usando la terminal.",
+  "guard.deny.error": "GoSpecify bloqueó la edición porque no pudo verificar las rutas protegidas: %s",
+  "guard.not_registered": "Atención: %s ya existía y no se modificó, por lo que la protección de rutas está inactiva. Para activarla, combine este contenido en el archivo:",
+  "guard.list_hint": "Enumere en %s lo que el agente no puede editar (sin línea activa, no se bloquea nada)."
 }

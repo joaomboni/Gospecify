@@ -3,9 +3,11 @@ package cli
 import (
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/gospecify/gospecify/internal/domain"
+	"github.com/gospecify/gospecify/internal/guard"
 	"github.com/gospecify/gospecify/internal/i18n"
 	"github.com/gospecify/gospecify/internal/scaffold"
 	"github.com/spf13/cobra"
@@ -17,7 +19,7 @@ func newUpgradeSkillsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "upgrade-skills",
 		Short: "Regenerate managed skills/commands in an existing project",
-		Long:  "Update only GoSpecify-managed skill, command, or rule files for the project's configured integration. Does not modify constitution.md or .specify/specs/**. Files you edited are skipped; use --force to overwrite them and --dry-run to preview.",
+		Long:  "Update only GoSpecify-managed skill, command, rule, and hook files for the project's configured integration. Does not modify constitution.md or .specify/specs/**. Files you edited are skipped; use --force to overwrite them and --dry-run to preview.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cwd, err := os.Getwd()
@@ -61,12 +63,13 @@ func newUpgradeSkillsCmd() *cobra.Command {
 			}
 
 			printUpgradeSkillsResult(projectRoot, integration.Key, locale, result)
+			printHooksNotice(projectRoot, integration, slices.Contains(result.Paths, guard.ListPath))
 			return nil
 		},
 	}
 
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "List files that would be updated without writing")
-	cmd.Flags().BoolVar(&force, "force", false, "Overwrite managed files even if they were edited")
+	cmd.Flags().BoolVar(&force, "force", false, "Overwrite edited managed files (never hooks.json or protected-paths)")
 
 	return cmd
 }
@@ -111,5 +114,18 @@ func printFileList(titleKey string, paths []string) {
 	fmt.Println(i18n.T(titleKey))
 	for _, p := range paths {
 		fmt.Printf(i18n.T("upgrade_skills.success.file_line")+"\n", p)
+	}
+}
+
+// printHooksNotice explains how to activate the guard; showListHint is set when the list is new.
+func printHooksNotice(projectRoot string, integration domain.Integration, showListHint bool) {
+	if scaffold.HooksNotRegistered(projectRoot, integration) {
+		fmt.Println()
+		fmt.Println(i18n.T("guard.not_registered", integration.HooksPath))
+		fmt.Print(scaffold.HooksContent(integration))
+	}
+	if showListHint {
+		fmt.Println()
+		fmt.Println(i18n.T("guard.list_hint", guard.ListPath))
 	}
 }

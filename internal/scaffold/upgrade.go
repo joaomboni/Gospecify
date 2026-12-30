@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/gospecify/gospecify/internal/domain"
+	"github.com/gospecify/gospecify/internal/guard"
 )
 
 // UpgradeSkillsResult describes paths touched (or that would be touched) by an upgrade.
@@ -24,6 +25,8 @@ type UpgradeSkillsResult struct {
 type managedFile struct {
 	RelPath string
 	Content string
+	// UserOwned files are never overwritten once edited, not even with Force.
+	UserOwned bool
 }
 
 // IntegrationSkillRelPath returns the slash-separated relative path for a managed skill/command file.
@@ -60,11 +63,18 @@ func integrationFiles(integration domain.Integration, projectName, locale string
 			Content: RuleContent(projectName, locale),
 		})
 	}
+	if integration.HooksPath != "" {
+		files = append(files,
+			managedFile{RelPath: integration.GuardScriptPath, Content: GuardScriptContent(locale)},
+			managedFile{RelPath: integration.HooksPath, Content: HooksContent(integration), UserOwned: true},
+		)
+	}
 	return files
 }
 
 // RunUpgradeSkills regenerates managed integration files for an existing project.
-// Files edited since they were generated are skipped unless opts.Force is set.
+// Files edited since they were generated are skipped unless opts.Force is set;
+// hooks.json and protected-paths belong to the project and are only created when missing.
 // It never writes constitution.md, config.toml, or files under .specify/specs/.
 func RunUpgradeSkills(opts domain.UpgradeSkillsOptions) (UpgradeSkillsResult, error) {
 	result := UpgradeSkillsResult{DryRun: opts.DryRun}
@@ -95,6 +105,8 @@ func RunUpgradeSkills(opts domain.UpgradeSkillsOptions) (UpgradeSkillsResult, er
 		switch {
 		case state == fileCurrent:
 			tracked = append(tracked, file.RelPath)
+		case state == fileEdited && file.UserOwned:
+			// Reported by HooksNotRegistered when the guard is missing.
 		case state == fileEdited && !opts.Force:
 			result.Skipped = append(result.Skipped, file.RelPath)
 		default:
@@ -104,8 +116,31 @@ func RunUpgradeSkills(opts domain.UpgradeSkillsOptions) (UpgradeSkillsResult, er
 		}
 	}
 
+	var createList, ignoreLocal bool
+	if opts.Integration.HooksPath != "" {
+		_, statErr := os.Stat(filepath.Join(opts.ProjectRoot, filepath.FromSlash(guard.ListPath)))
+		if createList = os.IsNotExist(statErr); createList {
+			result.Paths = append(result.Paths, guard.ListPath)
+		}
+		ignored, _ := os.ReadFile(filepath.Join(opts.ProjectRoot, ".gitignore"))
+		if ignoreLocal = !containsLine(string(ignored), localIgnoreEntry); ignoreLocal {
+			result.Paths = append(result.Paths, ".gitignore")
+		}
+	}
+
 	if opts.DryRun {
 		return result, nil
+	}
+
+	if createList {
+		if err := ensureProtectedPaths(opts.ProjectRoot, opts.Locale); err != nil {
+			return result, err
+		}
+	}
+	if ignoreLocal {
+		if err := patchGitignore(opts.ProjectRoot); err != nil {
+			return result, err
+		}
 	}
 
 	for _, file := range toWrite {

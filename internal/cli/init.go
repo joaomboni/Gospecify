@@ -82,6 +82,7 @@ func newInitCmd() *cobra.Command {
 			}
 
 			printSuccess(projectName, targetDir, integration.Key, featureSlug)
+			printHooksNotice(targetDir, integration, integration.HooksPath != "")
 			return nil
 		},
 	}

@@ -18,6 +18,7 @@ e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Added
 
 - Flag `upgrade-skills --force`
+- Proteção de caminhos na integração `cursor-agent`: `.cursor/hooks.json`, `.cursor/hooks/gospecify-guard.sh`, `.specify/protected-paths` e o comando `gospecify guard`. Sem caminhos listados, nada é bloqueado; comandos de terminal não são cobertos
 - Rule `.cursor/rules/gospecify.mdc` na integração `cursor-agent`, que orienta o agente a ler a constitution
 - Skills/comandos gerenciados com conteúdo mais rico por fase: passos, avisos anti-padrão e referência ao fluxo SDD (`en` / `pt` / `es`)
 - Comando `gospecify upgrade-skills` — regenera skills/comandos gerenciados em projeto já inicializado, sem alterar constitution nem specs

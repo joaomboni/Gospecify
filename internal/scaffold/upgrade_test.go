@@ -63,8 +63,8 @@ func TestRunUpgradeSkillsCursorPreservesSDD(t *testing.T) {
 	if result.DryRun {
 		t.Fatal("expected DryRun=false")
 	}
-	// Every skill plus the Cursor rule.
-	if want := len(domain.SkillNames()) + 1; len(result.Paths) != want {
+	// Every skill plus the Cursor rule and guard script; hooks.json does not depend on the locale.
+	if want := len(domain.SkillNames()) + 2; len(result.Paths) != want {
 		t.Fatalf("expected %d paths, got %d", want, len(result.Paths))
 	}
 

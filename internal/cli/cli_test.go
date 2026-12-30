@@ -400,3 +400,44 @@ func TestUpgradeSkillsRestoresFrontmatter(t *testing.T) {
 		t.Fatal("specs must remain unchanged")
 	}
 }
+
+func TestGuardCLI(t *testing.T) {
+	bin := buildTestBinary(t)
+	work := t.TempDir()
+	init := exec.Command(bin, "init", "app", "--non-interactive", "--integration", "cursor-agent")
+	init.Dir = work
+	if out, err := init.CombinedOutput(); err != nil {
+		t.Fatalf("init failed: %v\n%s", err, out)
+	}
+	app := filepath.Join(work, "app")
+	if err := os.WriteFile(filepath.Join(app, ".specify", "protected-paths"), []byte("core/\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Run the hook exactly as registered in hooks.json.
+	run := func(file string) string {
+		t.Helper()
+		hook := exec.Command("sh", ".cursor/hooks/gospecify-guard.sh")
+		hook.Dir = app
+		hook.Env = append(os.Environ(), "PATH="+filepath.Dir(bin)+string(os.PathListSeparator)+os.Getenv("PATH"))
+		hook.Stdin = strings.NewReader(`{"tool_name":"Write","tool_input":{"file_path":"` + file + `"}}`)
+		out, err := hook.Output()
+		if err != nil {
+			t.Fatalf("hook failed: %v", err)
+		}
+		return string(out)
+	}
+	if _, err := exec.LookPath("sh"); err != nil {
+		t.Skip("sh unavailable")
+	}
+
+	if out := run("core/a.php"); !strings.Contains(out, `"permission":"deny"`) || !strings.Contains(out, "core/a.php") {
+		t.Fatalf("expected deny: %s", out)
+	}
+	if out := run("src/a.php"); strings.TrimSpace(out) != `{"permission":"allow"}` {
+		t.Fatalf("expected allow: %s", out)
+	}
+	if out := run(".cursor/hooks.json"); !strings.Contains(out, `"permission":"deny"`) {
+		t.Fatalf("hooks.json must be protected: %s", out)
+	}
+}

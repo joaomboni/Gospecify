@@ -66,8 +66,22 @@ func RunInit(opts domain.InitOptions) error {
 		return err
 	}
 
+	// An existing hooks.json belongs to the project, even with --force.
+	if opts.Integration.HooksPath != "" {
+		rel := filepath.FromSlash(opts.Integration.HooksPath)
+		if _, err := os.Stat(filepath.Join(opts.TargetDir, rel)); err == nil {
+			if err := os.Remove(filepath.Join(tempRoot, rel)); err != nil {
+				return fmt.Errorf("keep existing %s: %w", opts.Integration.HooksPath, err)
+			}
+		}
+	}
+
 	if err := copyTree(tempRoot, opts.TargetDir, opts.Force); err != nil {
 		return err
+	}
+
+	if opts.Integration.HooksPath != "" {
+		return ensureProtectedPaths(opts.TargetDir, opts.Locale)
 	}
 
 	return nil
@@ -145,8 +159,10 @@ func writeIntegrationFiles(root string, opts domain.InitOptions) error {
 	return nil
 }
 
+const localIgnoreEntry = ".specify/local/"
+
 func patchGitignore(root string) error {
-	const entry = ".specify/local/"
+	const entry = localIgnoreEntry
 	path := filepath.Join(root, ".gitignore")
 	existing, _ := os.ReadFile(path)
 	content := string(existing)

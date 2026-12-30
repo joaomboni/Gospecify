@@ -40,6 +40,10 @@
   - `upgrade-skills` pula arquivos editados; `--force` sobrescreve  
   - Skills com gate de testes e rastreabilidade; rule que aponta para a constitution
 
+- [x] **M20 — Proteger caminhos contra edição do agente**
+  - Slug: `feature-protegerCaminhos` (spec em `.specify/specs/feature-protegerCaminhos/`)
+  - Hook `preToolUse` do Cursor + `gospecify guard`; lista em `.specify/protected-paths`
+
 - [ ] **M04 — LICENSE (MIT)**  
   - Adicionar `LICENSE` na raiz  
   - Atualizar seção Licença no README
@@ -143,6 +147,7 @@
 | M02 | `feature-upgradeSkills` | Unreleased | 2026-09-09 |
 | M03 | `feature-skillsRicas` | Unreleased | 2026-09-09 |
 | M19 | `feature-protegerSkills` | Unreleased | 2026-12-30 |
+| M20 | `feature-protegerCaminhos` | Unreleased | 2026-12-30 |
 
 ---
 
